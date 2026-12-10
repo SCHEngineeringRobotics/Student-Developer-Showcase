@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="ALL" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="8a962f0d-dd4f-4376-8e3f-e23628e312a5" name="Changes" comment="" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Python Script" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.083620472174132" />
+      <entry key="MS500" value="1.6089997113181311" />
+      <entry key="S2" value="2.0046443602026587" />
+      <entry key="S5" value="2.3816991932205136" />
+      <entry key="S10" value="2.632109453768404" />
+      <entry key="S30" value="3.05249570147343" />
+      <entry key="S60" value="3.79829216146706" />
+      <entry key="M2" value="5.310545048960146" />
+      <entry key="M5" value="10.216524532262726" />
+      <entry key="M10" value="15.209950233141093" />
+      <entry key="M15" value="17.764921302509556" />
+      <entry key="M30" value="20.97022600927738" />
+      <entry key="H1" value="22.869461615360642" />
+      <entry key="H2" value="23.90407365314789" />
+      <entry key="H4" value="24.444244787736828" />
+      <entry key="D1" value="31.221243780028654" />
+      <entry key="W1" value="70.12586963174313" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="2.792716281422157E-95" />
+      <entry key="S5" value="1.5080325887269141E-38" />
+      <entry key="S10" value="1.2280197835242365E-19" />
+      <entry key="S30" value="4.970519567132234E-7" />
+      <entry key="S60" value="7.050191179771105E-4" />
+      <entry key="M2" value="0.026552196104599527" />
+      <entry key="M5" value="0.23422873816258505" />
+      <entry key="M10" value="0.4839718361253938" />
+      <entry key="M15" value="0.6164247384866929" />
+      <entry key="M30" value="0.7851272116585265" />
+      <entry key="H1" value="0.8860740441173787" />
+      <entry key="H2" value="0.9413150610275919" />
+      <entry key="H4" value="0.9702139253935662" />
+      <entry key="D1" value="0.9949728966991058" />
+      <entry key="W1" value="0.9992802903020822" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.09344088916258377" />
+      <entry key="MS500" value="1.0056651360437412" />
+      <entry key="S2" value="1.7980431339924852" />
+      <entry key="S5" value="2.293081521001848" />
+      <entry key="S10" value="2.5867002949480487" />
+      <entry key="S30" value="3.0367764539292277" />
+      <entry key="S60" value="3.790319000958119" />
+      <entry key="M2" value="5.330185414123222" />
+      <entry key="M5" value="10.440770712783888" />
+      <entry key="M10" value="15.684530129150597" />
+      <entry key="M15" value="18.37351208334059" />
+      <entry key="M30" value="21.750428150863605" />
+      <entry key="H1" value="23.752770002390687" />
+      <entry key="H2" value="24.84392273110076" />
+      <entry key="H4" value="25.413703941938977" />
+      <entry key="D1" value="32.21608585025858" />
+      <entry key="W1" value="71.12512849251944" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 0,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3MxvaoiqHPVDbX6ITDojmNeHFT1" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python.Script.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;2026__Prodriguez__Checklist&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/prodriguez/Documents/GitHub/Student-Developer-Showcase&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.intellij.pycharm.community.ide.impl.configuration.interpreter.PyAllInterpretersConfigurable&quot;
+  }
+}</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$" />
+    </key>
+  </component>
+  <component name="RunManager">
+    <configuration name="Script" type="PythonConfigurationType" factoryName="Python" nameIsGenerated="true">
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="SDK_NAME" value="/usr/local/bin/python3" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <module name="" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="false" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/Script.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-342d7f33e45b-e0583fc556d1-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-263.7307.351" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="8a962f0d-dd4f-4376-8e3f-e23628e312a5" name="Changes" comment="" />
+      <created>1796305098855</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1796305098855</updated>
+      <workItem from="1796305099943" duration="4166000" />
+      <workItem from="1796400621538" duration="9039000" />
+      <workItem from="1796827011504" duration="306000" />
+      <workItem from="1796827346421" duration="420000" />
+      <workItem from="1796827777017" duration="1921000" />
+      <workItem from="1796926051505" duration="969000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="com.intellij.coverage.CoverageDataManagerImpl">
+    <SUITE FILE_PATH="coverage/Student_Developer_Showcase$Script.coverage" NAME="Script Coverage Results" MODIFIED="1796926395086" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+  </component>
+</project>
