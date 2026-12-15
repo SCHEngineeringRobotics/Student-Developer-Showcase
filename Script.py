@@ -18,9 +18,9 @@ SAVE_FILE = "tasks.json"
 def save_tasks():
     saved_tasks = []
 
-    for checkbox, checked in tasks:
+    for row, checked, task in tasks:
         saved_tasks.append({
-            "text": checkbox.cget("text"),
+            "text": task,
             "checked": checked.get()
         })
 
@@ -38,21 +38,83 @@ def load_tasks():
             create_checkbox(task["text"], task["checked"])
 
 
-# create a checkbox
+# create a CUSTOM checkbox because mac checkboxes are ugly
 def create_checkbox(task, completed=False):
     checked = tk.BooleanVar(value=completed)
 
-    checkbox = tk.Checkbutton(
-        task_frame,
-        text=task,
-        variable=checked,
-        command=save_tasks,
-        bg="white",
-        font=("Arial", 14)
-    )
+    row = tk.Frame(task_frame, bg="white")
+    row.pack(fill="x", padx=15, pady=5)
 
-    checkbox.pack(anchor="w")
-    tasks.append((checkbox, checked))
+    canvas = tk.Canvas(
+        row,
+        width=28,
+        height=28,
+        bg="white",
+        highlightthickness=0,
+        cursor="hand2"
+    )
+    canvas.pack(side="left")
+
+    label = tk.Label(
+        row,
+        text=task,
+        font=("Arial", 14),
+        bg="white",
+        cursor="hand2"
+    )
+    label.pack(side="left", padx=10)
+
+    # draw the checkbox
+    def draw_checkbox():
+        canvas.delete("all")
+
+        if checked.get():
+            canvas.create_rectangle(
+                3, 3, 25, 25,
+                fill="#4CAF50",
+                outline="#4CAF50",
+                width=2
+            )
+
+            # draw the checkmark
+            canvas.create_line(
+                7, 14, 12, 19, 21, 9,
+                fill="white",
+                width=3,
+                capstyle=tk.ROUND,
+                joinstyle=tk.ROUND
+            )
+
+            label.config(
+                fg="gray",
+                font=("Arial", 14, "overstrike")
+            )
+
+        else:
+            canvas.create_rectangle(
+                3, 3, 25, 25,
+                fill="white",
+                outline="#777777",
+                width=2
+            )
+
+            label.config(
+                fg="black",
+                font=("Arial", 14)
+            )
+
+    # change the checkbox when clicked
+    def toggle(event):
+        checked.set(not checked.get())
+        draw_checkbox()
+        save_tasks()
+
+    canvas.bind("<Button-1>", toggle)
+    label.bind("<Button-1>", toggle)
+
+    tasks.append((row, checked, task))
+
+    draw_checkbox()
 
 
 # add a new task here
@@ -70,15 +132,16 @@ def remove_completed():
     if len(tasks) == 0:
         return
 
-    for checkbox, checked in tasks[:]:
+    for row, checked, task in tasks[:]:
         if checked.get():
-            checkbox.destroy()
-            tasks.remove((checkbox, checked))
+            row.destroy()
+            tasks.remove((row, checked, task))
 
     save_tasks()
 
     if len(tasks) == 0:
-        subprocess.Popen(["afplay", "victory.mp3"]) #HOOOOOOOORAYYYYYYY
+        subprocess.Popen(["afplay", "victory.mp3"])
+        #HOOOOOOOORAYYYYYYY
 
 
 # title
