@@ -106,11 +106,11 @@ while True:
     elif key == ord('q'):
         break
 
-    # Release resources
-    cam.release()
-    out.release()
-    cv2.destroyAllWindows()
-    print(f"Done! Saved {saved_count} images for {sign}")
+# Release resources
+cam.release()
+out.release()
+cv2.destroyAllWindows()
+print(f"Done! Saved {saved_count} images for {sign}")
 
 
 
