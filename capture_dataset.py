@@ -1,135 +1,121 @@
+"""
+Project: Offline Medical ASL Emergency Translator (2026-KLong-FinalProject)
+Author: Kaylin Long
+
+Attribution & Originality Notice:
+This project was inspired by and initially based on the open-source repository "ASL-Sign-Recognition" by GitHub user Isnajr
+(https://github.com/Isnajr/ASL-Sign-Recognition).
+
+However, the original codebase was deprecated and incompatible with the current Python/MediaPipe environment.
+Therefore, this script has been completely rewritten from scratch by the author to serve a new purpose:
+capturing and recognizing 5 critical emergency medical signs (PAIN, ALLERGY, WATER, HEART, BLOOD) for offline hospital triage.
+All current logic, including the OpenCV camera pipline, dataset capture loop, and UI overlay, is original work created for this medical project.
+
+"""
+
+
 import cv2
-import mediapipe as mp
 import os
-import time
 from datetime import datetime
 
-# Drawing with RED dots/lines (Modern MediaPipe Tasks Vision)
-BaseOptions = mp.tasks.BaseOptions
-HandLandmarker = mp.tasks.vision.HandLandmarker
-HandLandmarkerOptions = mp.tasks.vision.HandLandmarkerOptions
-RunningMode = mp.tasks.vision.RunningMode
-mp_drawing = mp.tasks.vision.drawing_utils
-mp_connections = mp.tasks.vision.HandLandmarksConnections
+# Select one of the 5 medical words
+medical_words = ["PAIN", "ALLERGY", "WATER", "HEART", "BLODD"]
 
-# Drawing styles (Red dots and lines)
-DOT = mp_drawing.DrawingSpec(color=(0,0,255), thickness=2, circle_radius=2)
-LINE = mp_drawing.DrawingSpec(color=(0,0,255), thickness=2)
+print("Available medical words:")
+for i, word in enumerate(medical_words, 1):
+    print(f"{i}. {word}")
 
-def safe_roi(frame, x1, y1, x2, y2):
-    h, w = frame.shape[:2]
-    x1 = max(0, x1); y1 = max(0, y1)
-    x2 = min(w, x2); y2 = min(h, y2)
-    if x2 <= x1 or y2 <= y1:
-        return None
-    return frame[y1:y2, x1:x2]
+choice = input("Enter medical word: ").strip().upper()
 
-def main():
-    sign = input("Enter ASL letter (A–Z): ").strip().upper()
-    os.makedirs(f"dataset/{sign}", exist_ok=True)
+if choice.isdigit() and 1 <= int(choice) <= len(medical_words):
+    sign = medical_words[int(choice) - 1]
+elif choice in medical_words:
+    sign = choice
+else:
+    print("Invalid choice. Defaulting to PAIN.")
+    sign = "PAIN"
 
-    cap = cv2.VideoCapture(0)
-    if not cap.isOpened():
-        print("Error: Could not open webcam. Check permissions or try VideoCapture(1).")
-        return
+# Create a folder for saving frames
+os.makedirs(f"dataset/{sign}", exist_ok=True)
 
-    saved = 0
-    autosave = True         # auto-save every valid frame
-    target = 200            # images per class
+# Open the default camera (Core logic from working test_cam.py)
+cam = cv2.VideoCapture(0)
+if not cam.isOpened():
+    print("Error: Could not open webcamera.")
+    exit()
 
-    # Configure HandLandmarker for Video stream
-    options = HandLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path="hand_landmarker.task"),
-        running_mode=RunningMode.VIDEO,
-        num_hands=1 ,
-        min_hand_detection_confidence=0.7,
-        min_tracking_confidence=0.7 ,
-    )
+# Get the default fram width and height
+frame_width = int(cam.get(cv2.CAP_PROP_FRAME_WIDTH))
+frame_height = int(cam.get(cv2.CAP_PROP_FRAME_HEIGHT))
 
-    with HandLandmarker.create_from_options(options) as landmarker:
-        while cap.isOpened():
-            ok, frame = cap.read()
-            if not ok:
-                print("Error: Failed to read frame from webcam.")
-                break
+# Define the codec and create VideoWriter object
+fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+out = cv2.VideoWriter(f'output_{sign}.mp4', fourcc, 20.0, (frame_width, frame_height))
 
-            frame = cv2.flip(frame, 1)
-            clean_frame = frame.copy()       # Keep a clean copy without drawings for saving
+saved_count = 0
+target = 750                # Proposal requirement: 750 frames per medical sign
+autosave = True
+frame_counter = 0
 
-            # Convert to MediaPipe Image format
-            rgb = cv2.cvtColor(clean_frame, cv2.COLOR_BGR2RGB)
-            mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+print(f"\nCamera opened for: {sign}")
+print("Press 'A' to toggle autosave, 'C' manual capture, 'Q' quit.")
 
-            # Video made requires a monotonically increasing timestamp in ms
-            timestamp_ms = int(time.monotonic() * 1000)
-            res = landmarker.detect_for_video(mp_image, timestamp_ms)
+# Main camera loop
+while True:
+    ret, frame = cam.read()
+    if not ret:
+        print("Error: Failed to read frame.")
+        break
 
-            crop = None
-            if res.hand_landmarks:
-                h, w = frame.shape[:2]
-                hl = res.hand_landmarks [0]
-                mp_drawing.draw_landmarks(
-                    frame,
-                    hl,
-                    mp_connections.Hand_CONNECTIONS,
-                    DOT,
-                    LINE,
-                )
+    # Flip horizontally so it looks like a mirror
+    frame = cv2.flip(frame, 1)
+    display_frame = frame.copy()
 
-                # Calculate bounding box
-                xs = [int(pt.x * w) for pt in hl]
-                ys = [int(pt.y * h) for pt in hl]
-                x1, x2 = min(xs)-30, max(xs) + 30
-                y1, y2 = min(ys)-30, max(ys) + 30
-                crop = safe_roi(clean_frame, x1, y1, x2, y2)
+    # Write the frame to the backup video file
+    out.write(frame)
+    frame_counter += 1
 
-                if crop is not None and autosave and saved < target:
-                    fname = f"dataset/{sign}/{sign}_{datetime.now().strftime('%H%M%S')}.jpg"
-                    cv2.imwrite(fname, crop)
-                    saved += 1
+    # Save still image frames automatically
+    if autosave and saved_count < target and frame_counter % 5 == 0:
+        filename = f"dataset/{sign}/{datetime.now().strftime('%H%M%S')}.jpg"
+        cv2.imwrite(filename, frame)
+        saved_count += 1
 
-                # Draw green bounding box on display frame
-                cv2. rectangle(frame, (x1, y1), (x2, y2), (0,255,0), 1)
+        # Overlay text on the display frame
+        cv2.putText(
+            display_frame,
+            f"Sign: {sign} | Saved: {saved_count}/{target} | Autosave: {'ON' if autosave else 'OFF'}",
+            (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2
+        )
+        cv2.putText(
+            display_frame,
+            "Press A: toggle autosave | C: manual capture | Q: quit",
+            (10, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1
+        )
 
-            # UI Overlay
-            cv2.putText(
-                frame,
-                f"Sign:{sign} Saved:{saved}/{target} [A]utosave:{'ON' if autosave else 'OFF'}",
-                (10, 30),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.7,
-                (255,255,255),
-                2,
-            )
-            cv2.putText(
-                frame,
-                "Press A toggle autosave | C manual capture | Q quit",
-                (10, 60),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.55,
-                (200, 200, 200),
-                1,
-            )
+        # Display the captured frame
+        cv2.imshow('Medical ASL Capture', display_frame)
 
-            cv2.imshow("ASL Capture (RED dots/lines)", frame)
-            key = cv2.waitKey(1) & 0xFF
+        # Keyboard controls
+        key = cv2.waitKey(1) & 0xFF
+        if key == ord('a'):
+            autosave = not autosave
+        elif key == ord('c'):
+            filename = f"dataset/{sign}/{datetime.now().strftime('%H%M%S')}.jpg"
+            cv2.imwrite(filename, frame)
+            saved_count += 1
+            print(f"Manually saved: {filename}")
+        elif key == ord('q'):
+            break
 
-            if key == ord("a"):
-                autosave = not autosave
-            elif key == ord("c") and crop is not None:
-                fname = f"dataset/{sign}/{sign}_{datetime.now().strftime('%H%M%S')}.jpg"
-                cv2.imwrite(fname, crop)
-                saved += 1
-            elif key == ord("q") or (saved >= target):
-                break
-
-        cap.release()
-        cv2.destroyAllWindows()
-        print(f"Saved {saved} images for {sign}")
+    # Release resources
+    cam.release()
+    out.release()
+    cv2.destroyAllWindows()
+    print(f"Done! Saved {saved_count} images for {sign}")
 
 
-    if __name__ == "__main__":
-        main()
+
 
 
 
