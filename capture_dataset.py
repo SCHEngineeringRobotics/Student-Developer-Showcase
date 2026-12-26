@@ -25,7 +25,7 @@ CAPTURE_INTERVAL = 0.5          # Seconds between auto-saved images (0.5 = 2 fps
 TARGET = 750
 
 # Select one of the 5 medical words
-medical_words = ["PAIN", "ALLERGY", "WATER", "HEART", "BLODD"]
+medical_words = ["PAIN", "ALLERGY", "WATER", "HEART", "BLOOD"]
 print("Available medical words:")
 for i, word in enumerate(medical_words, 1):
     print(f"{i}. {word}")
