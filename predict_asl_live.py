@@ -14,6 +14,7 @@ This real-time OpenCV + MediaPipe Tasks API + RandomForest pipeline is for offli
 import os
 import cv2
 import joblib
+import subprocess
 import numpy as np
 import mediapipe as mp
 from mediapipe.tasks import python
@@ -36,11 +37,8 @@ COLORS = {
     "WATER": (0, 255, 255),
 }
 
-latest_result = None
-latest_label = "Show your hand..."
-frame_counter = 0
-latest_conf = 0.0
-last_classify_frame = -999
+def speak(text):
+    subprocess.Popen(["say", text])
 
 
 def build_features(hands):
@@ -54,15 +52,23 @@ def build_features(hands):
             vec[idx + 2] = p.z
     return vec
 
-def result_callback(result, output_image, timestamp_ms):
-    global latest_result, latest_label, latest_conf, last_classify_frame, frame_counter
 
-    latest_result = result
-    n_hands = len(result.hand_landmarks) if result.hand_landmarks else 0
+class ASLState:
+    def __init__(self):
+        self.latest_result = None
+        self.latest_label = "Show your hands..."
+        self.latest_conf = 0.0
+        self.stable_label = None
+        self.stable_count = 0
+        self.locked_label = None
+        self.locked_conf = 0.0
+        self.last_spoken_label = None
 
-    if n_hands > 0:
-        # Only run classifier every 5 frames to reduce CPU load
-        if frame_counter - last_classify_frame >= 5:
+    def callback(self, result, output_image, timestamp):
+        self.latest_result = result
+        n_hands = len(result.hand_landmarks) if result.hand_landmarks else 0
+
+        if n_hands > 0:
             feat = build_features(result.hand_landmarks)
             features = feat.reshape(1, -1)
 
@@ -70,11 +76,31 @@ def result_callback(result, output_image, timestamp_ms):
             proba = clf.predict_proba(features)[0]
             conf = float(max(proba))
 
-            latest_label = f"{label} ({conf*100:.0f}%)"
-            latest_conf = conf
-            last_classify_frame = frame_counter
+            if label == self.stable_label:
+                self.stable_count += 1
+            else:
+                self.stable_label = label
+                self.stable_count = 1
+
+            if self.stable_count >= 3 and conf >= 0.60:
+                self.locked_label = label
+                self.locked_conf = conf
+                self.latest_label = f"{self.stable_label} ({self.locked_conf*100:.0f}%)"
+
+                if self.locked_label != self.last_spoken_label:
+                    speak(self.locked_label)
+                    self.last_spoken_label = self.locked_label
+            else:
+                self.latest_label = f"{label} ({conf*100:.0f}%) | confirming {self.stable_count}/3"
+
         else:
-            latest_label = "Show your hand..."
+            self.stable_label = None
+            self.stable_count = 0
+            self.locked_label = None
+            self.last_spoken_label = None
+            self.latest_label = "Show your hands..."
+
+state = ASLState()
 
 # Set MediaPipe HandLandmarker (LIVE_STREAM async mode)
 base_options = python.BaseOptions(model_asset_path=MODEL_PATH)
@@ -85,7 +111,7 @@ options = vision.HandLandmarkerOptions(
     min_hand_detection_confidence=0.3,
     min_hand_presence_confidence=0.3,
     min_tracking_confidence=0.3,
-    result_callback=result_callback,
+    result_callback=state.callback,
 )
 detector = vision.HandLandmarker.create_from_options(options)
 
@@ -99,6 +125,7 @@ if not cam.isOpened():
     raise SystemExit(1)
 
 print("Press 'Q' to quit.")
+frame_counter = 0
 
 while True:
     ret, frame = cam.read()
@@ -117,26 +144,25 @@ while True:
     display = frame.copy()
 
     # Draw latest hand landmarks if available
-    if latest_result and getattr(latest_result, "hand_landmarks", None):
+    if state.latest_result and getattr(state.latest_result, "hand_landmarks", None):
         h, w, _ = display.shape
-        for hand in latest_result.hand_landmarks:
+        for hand in state.latest_result.hand_landmarks:
             for p in hand:
                 cx, cy = int(p.x * w), int(p.y * h)
                 cv2.circle(display, (cx, cy), 4, (0, 255, 0), -1)
 
     # Draw alert banner
     color = (200, 200, 200)
-    if "(" in latest_label:
-        word = latest_label.split(" ")[0]
-        color = COLORS.get(word, (255, 255, 255))
+    if state.locked_label is not None:
+        color = COLORS.get(state.locked_label, (255, 255, 255))
         cv2.rectangle(display, (0, 0), (640, 90), color, -1)
 
     cv2.putText(
         display,
-        latest_label,
+        state.latest_label,
         (20, 60),
         cv2.FONT_HERSHEY_SIMPLEX,
-        1.2,
+        1.0,
         (255, 255, 255),
         3,
     )
