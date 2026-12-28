@@ -27,11 +27,65 @@ CLF_PATH = os.path.join(BASE_DIR, "asl_model.joblib")
 clf = joblib.load(CLF_PATH)
 print("Classifier loaded:", clf.classes_)
 
+# Alert colors (BGR): Red = critical, Yellow = general need
+COLORS = {
+    "PAIN": (0, 0, 255),
+    "HEART": (0, 0, 255),
+    "BLOOD": (0, 0, 255),
+    "AllERGY": (0, 255, 255),
+    "WATER": (0, 255, 255),
+}
+
+latest_result = None
+latest_label = "Show your hand..."
+frame_counter = 0
+latest_conf = 0.0
+last_classify_frame = -999
+
+
+def build_features(hands):
+    vec = np.zeros(126, dtype=np.float32)
+    for h_idx, lm in enumerate(hands[:2]):
+        base = h_idx * 63
+        for j, p in enumerate(lm):
+            idx = base + j * 3
+            vec[idx] = p.x
+            vec[idx + 1] = p.y
+            vec[idx + 2] = p.z
+    return vec
+
+def result_callback(result, output_image, timestamp_ms):
+    global latest_result, latest_label, latest_conf, last_classify_frame, frame_counter
+
+    latest_result = result
+    n_hands = len(result.hand_landmarks) if result.hand_landmarks else 0
+
+    if n_hands > 0:
+        # Only run classifier every 5 frames to reduce CPU load
+        if frame_counter - last_classify_frame >= 5:
+            feat = build_features(result.hand_landmarks)
+            features = feat.reshape(1, -1)
+
+            label = clf.predict(features)[0]
+            proba = clf.predict_proba(features)[0]
+            conf = float(max(proba))
+
+            latest_label = f"{label} ({conf*100:.0f}%)"
+            latest_conf = conf
+            last_classify_frame = frame_counter
+        else:
+            latest_label = "Show your hand..."
+
+# Set MediaPipe HandLandmarker (LIVE_STREAM async mode)
 base_options = python.BaseOptions(model_asset_path=MODEL_PATH)
 options = vision.HandLandmarkerOptions(
     base_options=base_options,
-    running_mode=vision.RunningMode.VIDEO,
-    num_hands=1,
+    running_mode=vision.RunningMode.LIVE_STREAM,
+    num_hands=2,
+    min_hand_detection_confidence=0.3,
+    min_hand_presence_confidence=0.3,
+    min_tracking_confidence=0.3,
+    result_callback=result_callback,
 )
 detector = vision.HandLandmarker.create_from_options(options)
 
@@ -43,19 +97,6 @@ cam.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
 if not cam.isOpened():
     print("ERROR: Could not open camera.")
     raise SystemExit(1)
-
-# Alert colors (BGR): Red = critical, Yellow = general need
-COLORS = {
-    "PAIN": (0, 0, 255),
-    "HEART": (0, 0, 255),
-    "BLOOD": (0, 0, 255),
-    "AllERGY": (0, 255, 255),
-    "Water": (0, 255, 255),
-}
-
-last_label = None
-frame_counter = 0
-last_conf = 0.0
 
 print("Press 'Q' to quit.")
 
@@ -72,60 +113,39 @@ while True:
     timestamp_ms = int(frame_counter * (1000 / 30))
     frame_counter += 1
 
-    result = detector.detect_for_video(mp_image, timestamp_ms)
+    detector.detect_async(mp_image, timestamp_ms)
     display = frame.copy()
 
-    if result.hand_landmarks:
-        lm = result.hand_landmarks[0]
-
-        # Run classifier every 3 frames to keep UI smooth
-        if frame_counter % 2 == 0:
-            features = []
-            for p in lm:
-                features += [p.x, p.y, p.z]
-            features = np.array([features], dtype=np.float32)
-
-            label = clf.predict(features)[0]
-            proba = clf.predict_proba(features)[0]
-            conf = float(max(proba))
-            last_label = label
-            last_conf = conf
-
-        label = last_label if last_label is not None else "UNKNOWN"
-        conf = last_conf
-
+    # Draw latest hand landmarks if available
+    if latest_result and getattr(latest_result, "hand_landmarks", None):
         h, w, _ = display.shape
-        for p in lm:
-            cx, cy = int(p.x * w), int(p.y * h)
-            cv2.circle(display, (cx, cy), 4, (0, 255, 0), -1)
+        for hand in latest_result.hand_landmarks:
+            for p in hand:
+                cx, cy = int(p.x * w), int(p.y * h)
+                cv2.circle(display, (cx, cy), 4, (0, 255, 0), -1)
 
-        color = COLORS.get(label, (255, 255, 255))
-        cv2.rectangle(display, (0, 0), (w, 120), color, -1)
-        cv2.putText(
-            display,
-            f"{label} ({conf*100:.0f}%)",
-            (20, 65),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            1.2,
-            (255, 255, 255),
-            3,
-        )
-    else:
-        cv2.putText(
-            display,
-            "Show your hand...",
-            (30, 60),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            1.0,
-            (200, 200, 200),
-            2,
-        )
+    # Draw alert banner
+    color = (200, 200, 200)
+    if "(" in latest_label:
+        word = latest_label.split(" ")[0]
+        color = COLORS.get(word, (255, 255, 255))
+        cv2.rectangle(display, (0, 0), (640, 90), color, -1)
 
-        cv2.imshow("Medical ASL Live Translator", display)
+    cv2.putText(
+        display,
+        latest_label,
+        (20, 60),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        1.2,
+        (255, 255, 255),
+        3,
+    )
 
-        key = cv2.waitKey(1) & 0xFF
-        if key == ord("q") or key == ord("Q"):
-            break
+    cv2.imshow("Medical ASL Live Translator", display)
+
+    key = cv2.waitKey(1) & 0xFF
+    if key == ord("q") or key == ord("Q"):
+        break
 
 cam.release()
 detector.close()
