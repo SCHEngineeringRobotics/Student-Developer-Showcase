@@ -17,6 +17,7 @@ import joblib
 import subprocess
 import numpy as np
 import mediapipe as mp
+import time
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 
@@ -63,6 +64,7 @@ class ASLState:
         self.locked_label = None
         self.locked_conf = 0.0
         self.last_spoken_label = None
+        self.last_spoken_time = 0.0
 
     def callback(self, result, output_image, timestamp):
         self.latest_result = result
@@ -82,16 +84,19 @@ class ASLState:
                 self.stable_label = label
                 self.stable_count = 1
 
-            if self.stable_count >= 3 and conf >= 0.60:
+            # Always show percentage
+            self.latest_label = f"{label} ({conf*100:.0f}%)"
+
+            now = time.time()
+            if self.stable_count >= 4 and conf >= 0.70:
                 self.locked_label = label
                 self.locked_conf = conf
-                self.latest_label = f"{self.stable_label} ({self.locked_conf*100:.0f}%)"
 
-                if self.locked_label != self.last_spoken_label:
-                    speak(self.locked_label)
-                    self.last_spoken_label = self.locked_label
-            else:
-                self.latest_label = f"{label} ({conf*100:.0f}%) | confirming {self.stable_count}/3"
+
+                if (self.last_spoken_label is None) or (label != self.last_spoken_label) or (now - self.last_spoken_time > 3.0):
+                    speak(label)
+                    self.last_spoken_label = label
+                    self.last_spoken_time = now
 
         else:
             self.stable_label = None
