@@ -34,7 +34,7 @@ COLORS = {
     "PAIN": (0, 0, 255),
     "HEART": (0, 0, 255),
     "BLOOD": (0, 0, 255),
-    "AllERGY": (0, 255, 255),
+    "ALLERGY": (0, 0, 255),
     "WATER": (0, 255, 255),
 }
 
@@ -58,25 +58,43 @@ class ASLState:
     def __init__(self):
         self.latest_result = None
         self.latest_label = "Show your hands..."
-        self.latest_conf = 0.0
         self.stable_label = None
         self.stable_count = 0
         self.locked_label = None
         self.locked_conf = 0.0
         self.last_spoken_label = None
         self.last_spoken_time = 0.0
+        self.last_hand_time = 0.0
+        self.last_locked_time = 0.0
+        self.lock_cooldown = 1.5
 
     def callback(self, result, output_image, timestamp):
         self.latest_result = result
         n_hands = len(result.hand_landmarks) if result.hand_landmarks else 0
+        now = time.time()
 
         if n_hands > 0:
+            self.latest_result = result
+            n_hands = len(result.hand_landmarks) if result.hand_landmarks else 0
+            now = time.time()
+
+            if n_hands > 0:
+                self.last_hand_time = now
+
+                # Cooldown and keep last locked word for 1.5s
+                if now - self.last_locked_time < self.lock_cooldown:
+                    return
+
             feat = build_features(result.hand_landmarks)
             features = feat.reshape(1, -1)
 
-            label = clf.predict(features)[0]
+            label = str(clf.predict(features)[0]).upper()
             proba = clf.predict_proba(features)[0]
             conf = float(max(proba))
+
+            self.locked_label = label
+            self.locked_conf = conf
+            self.latest_label = f"{label} ({conf * 100:.0f}%)"
 
             if label == self.stable_label:
                 self.stable_count += 1
@@ -85,25 +103,26 @@ class ASLState:
                 self.stable_count = 1
 
             # Always show percentage
-            self.latest_label = f"{label} ({conf*100:.0f}%)"
-
-            now = time.time()
             if self.stable_count >= 4 and conf >= 0.70:
-                self.locked_label = label
-                self.locked_conf = conf
-
-
-                if (self.last_spoken_label is None) or (label != self.last_spoken_label) or (now - self.last_spoken_time > 3.0):
+                if (
+                    (self.last_spoken_label is None)
+                    or (label != self.last_spoken_label)
+                    or (now - self.last_spoken_time > 3.0)
+                ):
                     speak(label)
                     self.last_spoken_label = label
                     self.last_spoken_time = now
+                    self.last_locked_time = now
 
         else:
             self.stable_label = None
             self.stable_count = 0
-            self.locked_label = None
-            self.last_spoken_label = None
             self.latest_label = "Show your hands..."
+
+            # Keep locked_label for 1 second after hand disappears
+            if now - self.last_hand_time > 1.0:
+                self.locked_label = None
+                self.locked_conf = 0.0
 
 state = ASLState()
 
@@ -157,20 +176,42 @@ while True:
                 cv2.circle(display, (cx, cy), 4, (0, 255, 0), -1)
 
     # Draw alert banner
-    color = (200, 200, 200)
-    if state.locked_label is not None:
-        color = COLORS.get(state.locked_label, (255, 255, 255))
-        cv2.rectangle(display, (0, 0), (640, 90), color, -1)
+    word = None
+    Cond = 0.0
 
-    cv2.putText(
-        display,
-        state.latest_label,
-        (20, 60),
-        cv2.FONT_HERSHEY_SIMPLEX,
-        1.0,
-        (255, 255, 255),
-        3,
-    )
+    if state.locked_label is not None and state.locked_conf > 0:
+        word = str(state.locked_label).strip().upper()
+        conf = float(state.locked_conf)
+    elif state.latest_label and "(" in state.latest_label:
+        word = state.lastest_label.split(" ")[0].strip().upper()
+        try:
+            conf = float(state.latest_label.split(" ")[1].split("(")[1].split("%")[0]) / 100.0
+        except Exception:
+            conf = 0.0
+
+    if word in COLORS:
+        color = COLORS[word]
+        cv2.rectangle(display, (0, 0), (640, 90), color, -1)
+        cv2.putText(
+            display,
+            f"{word} ({conf * 100:.0f}%)",
+            (20, 60),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            1.0,
+            (255, 255, 255),
+            3,
+        )
+
+    else:
+        cv2.putText(
+            display,
+            "Show your hands...",
+            (20, 60),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            1.0,
+            (200, 200, 200),
+            2,
+        )
 
     cv2.imshow("Medical ASL Live Translator", display)
 
