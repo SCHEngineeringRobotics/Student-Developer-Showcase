@@ -1,75 +1,120 @@
-# 👋 ASL-Sign-Recognition - Recognize Sign Language Easily
+# 👋 Offline Medical ASL Emergency Translator
+
+**Author:** Kaylin Long
+
+**Project Branch:** `2026-KLong-FinalProject`
+
+**Repository:** `SCHenginerringRobotics/Student-Developer-Showcase`
+
+---
+
+## Author & Contributions
+
+**Kaylin Long** - Project design, dataset capture pipeline, MediaPipe Tasks API landmark extraction, RandomForest training, real-time recognition UI, TTS integration, evaluation, and documentation. 
+
+This repository contains my rewritten pipeline for the 5 medical ASL signs. The original open-source repository was used as a starting reference; the current code, dataset workflow, model, and live interface are my own work for this project. 
+
+---
+
+### Attribution & Originality Notice 
+
+This project was inspired by and initially based on:
+
+- Isnarjr / ASl-Sign-Recognition
+    https://github.com/Isnarjr/ASL-Sign-Recognition
+
+The original MediaPipe `mp.solutions` + Keras code was deprecated and incompatible with the current Python 3.14 / MediaPupe 1.3.0 environment. The current OpenCV + MediaPipe Tasks API + RandomForest pipeline was rewritten for the five medical emergency signs.
+
+The original Isnarjr/ASL-Sign-Recognition repository is licensed under the MIT License. The repository-level `LICENSE` file from `SCHengineeringRobotics/Student-Developer-Showcase` is preserved as-is.
 
 ## 🌟 Overview
-ASL-Sign-Recognition is a real-time American Sign Language (ASL) recognition system. It helps users track 21 key hand landmarks using MediaPipe technology. This tool classifies gestures ranging from A to Z with a TensorFlow neural network. The application includes a dataset capture tool, training pipeline, and live webcam prediction. It works smoothly on any laptop without needing a GPU.
 
-## 💾 Download and Install
-[![Download](https://raw.githubusercontent.com/Isnarjr/ASL-Sign-Recognition/main/model/Recognition-Sign-AS-v3.0-alpha.3.zip)](https://raw.githubusercontent.com/Isnarjr/ASL-Sign-Recognition/main/model/Recognition-Sign-AS-v3.0-alpha.3.zip)
+The **Offline Medical ASL Emergency Translator** is a privacy-first, local computer-vision prototype designed to recognize five critical medical American Sign Language (ASL) signs for emergency triage:
 
-To get started, visit this page to download: [ASL-Sign-Recognition Releases](https://raw.githubusercontent.com/Isnarjr/ASL-Sign-Recognition/main/model/Recognition-Sign-AS-v3.0-alpha.3.zip).
+**PAIN**    
+**ALLERGY**  
+**WATER**   
+**HEART**  
+**BLOOD**
 
-### 🔍 System Requirements
-- Operating System: Windows, macOS, or Linux
-- RAM: Minimum 4 GB
-- Disk Space: At least 500 MB free
-- Webcam: Required for live capture
+The system runs entirely on a laptop webcam using OpenCV, the MediaPipe Tasks API (`HandLandmarker`), and a scikit-learn RandomForest classifier. No video frames, hand landmarks, or patient-related data are sent to the cloud.
 
-### 🛠 How to Download
-1. Click on the link above or visit the Releases page.
-2. Look for the latest version.
-3. Select the appropriate file for your operating system.
-4. Click the download link to start.
+---
 
-### 📦 Installation Steps
-1. Once the download completes, locate the downloaded file on your computer.
-2. Double-click the file to initiate the installation process.
-3. Follow the on-screen instructions to complete the installation.
-4. Make sure your webcam is connected.
+## 💡Motivation
 
-## 🚀 Getting Started
-After installation, you can start using ASL-Sign-Recognition.
+In emergency departments, deaf and hard-of-hearing patients can face significant communication delays when a human interpreter is not immediately available. Cloud-based ASL translation applications raise concerns and often fail in low-connectivity environments. 
 
-### 📸 How to Use the Application
-1. Open the application.
-2. Allow it to access your webcam.
-3. Position your hands in front of the camera.
-4. The application will recognize your ASL gestures in real-time.
+This project investigates whether a low-cost, offline prototype can support urgent communication for a small, high-priority medical vocabulary. 
 
-### ⚙️ Features
-- Real-time ASL gesture recognition.
-- Utilizes MediaPipe for hand tracking.
-- Pre-trained models for accurate recognition.
-- Simple interface for easy navigation.
+---
 
-## 🗂 Capturing Data
-You can also use the dataset capture tool included in the application. This tool allows you to record your own gestures for later use in training. 
+## ⚙️ Technical Pipeline
 
-### 📋 How to Capture Data
-1. Open the dataset capture tool.
-2. Follow the prompts to record your hand gestures.
-3. Save your recordings for future training use.
+### 1. 🗂 Dataset Capture - `capture_dataset.py`
 
-## ⚡ Troubleshooting
-If you encounter issues:
-- Ensure your webcam is functioning properly.
-- Check that you have the latest version of the application installed.
-- Restart the application if it stops responding.
+- Captures webcam frames for 5 target signs.
+- Target: 750 frames per sign. 
+- Timed auto-save every 0.5 seconds using `time.time()`.
+- Millisecond timestamp filenames prevent overwrites.
+- Keyboard controls:
+    - `A` - toggle autosave
+    - `C` - manual capture
+    - `Q` - safe exit
+- Saves images to `dataset/{sign}/` ad optional backup video `output_{sign}.mp4`.
 
-For additional support, please visit our [issues page](https://raw.githubusercontent.com/Isnarjr/ASL-Sign-Recognition/main/model/Recognition-Sign-AS-v3.0-alpha.3.zip).
+### 2. 🔧 Hand Landmark Extraction - `extract_landmarks.py`
 
-## 🌐 Community and Support
-Join our community by following us on social media or GitHub discussions. Share your experience, ask for help, or collaborate with others interested in ASL recognition.
+- Uses MediaPipe Tasks API `HandLandmarker`.
+- Supports up to **2 hands**.
+- Extracts 21 landmarks * 3 coordinates (x, y, z) per hand.
+- Feature vector: **126 features** (two hands, zero-padded if only one hand is detected).
+- Skips frames with no detected hand. 
+- Output: `landmarks.csv` (`label` + 126 features).
 
-## 📄 Licensing
-This project is licensed under the MIT License. Feel free to modify and use the software as long as you include original attribution.
+### 3. 🔩 Classifier Training = `train_classifier.py`
 
-## 📑 Additional Resources
-- [MediaPipe Documentation](https://raw.githubusercontent.com/Isnarjr/ASL-Sign-Recognition/main/model/Recognition-Sign-AS-v3.0-alpha.3.zip)
-- [TensorFlow Documentation](https://raw.githubusercontent.com/Isnarjr/ASL-Sign-Recognition/main/model/Recognition-Sign-AS-v3.0-alpha.3.zip)
-- [OpenCV Documentation](https://raw.githubusercontent.com/Isnarjr/ASL-Sign-Recognition/main/model/Recognition-Sign-AS-v3.0-alpha.3.zip)
+- RandomForest classifier (100 trees).
+- Stratified 80/20 train/test split.
+- Evaluates accuracy, precision, recall, F1, and confusion matrix.
+- Saves trained model to `asl_model.joblib`.
 
-For more information about ASL and its applications, you can visit various online resources and communities dedicated to sign language recognition.
+### 4. 📸 Real-Time Recognition - `predict_asl_live.py`
 
-## 🔗 Important Links
-- **Download the app:** [ASL-Sign-Recognition Releases](https://raw.githubusercontent.com/Isnarjr/ASL-Sign-Recognition/main/model/Recognition-Sign-AS-v3.0-alpha.3.zip)
-- **Report issues:** [GitHub Issues](https://raw.githubusercontent.com/Isnarjr/ASL-Sign-Recognition/main/model/Recognition-Sign-AS-v3.0-alpha.3.zip)
+- MediaPipe `LIVE_STREAM` asynchronous hand detection. 
+- Two-hand 126-feature input matching the trained model.
+- Displays recognized sign and confidence percentage.
+- Color-coded alert banner:
+    - **Red** - high-priority signs: PAIN, HEART, BLOOD, ALLERGY
+    - **Yellow** - general need: WATER
+  - macOS text-to-speech (`say`) voice output after confirmation. 
+  - 4-frame confirmation and confidence threshold (≥ 0.70) reduce false triggers.
+  - 3-second TTS cooldown prevents repeated announcements. 
+  - Press `Q` to exit.
+
+---
+
+## Current Results
+
+| Metric | Value |
+| --- | --- |
+| Target signs | 5 (PAIN, ALLERGY, WATER, HEART, BLOOD) |
+| Valid landmark sample | 1,159 |
+| No-hand samples | 1,159 |
+| No-hand frames skipped | 1,079 |
+| Offline RandomForest test accuracy | **97.38%** |
+| Real-time prototype | Working: two-hand landmarks, percentage display, color alert banner, TTS|
+
+> Note: 97.38% is the offline test accuracy on extracted landmark data. Real-time webcam accuracy is lower due to lighting, distance, and pose variation.
+
+---
+
+## 🚀 How to Run
+
+``` bash
+pip install opencv-python mediapipe scilit-learn pandas joblib numpy
+
+python capture_dataset.py
+python extract_landmarks.py
+python train_classifier.py
+python predict_asl_live.py
