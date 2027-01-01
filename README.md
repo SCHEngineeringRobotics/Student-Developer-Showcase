@@ -12,7 +12,7 @@
 
 **Kaylin Long** - Project design, dataset capture pipeline, MediaPipe Tasks API landmark extraction, RandomForest training, real-time recognition UI, TTS integration, evaluation, and documentation. 
 
-This repository contains my rewritten pipeline for the 5 medical ASL signs. The original open-source repository was used as a starting reference; the current code, dataset workflow, model, and live interface are my own work for this project. 
+This repository contains my rewritten pipeline for the 5 medical ASL signs. The original open-source repository was used as a starting reference; the current code, dataset workflow, model, and live interface are author's own work for this project. 
 
 ---
 
@@ -40,6 +40,16 @@ The **Offline Medical ASL Emergency Translator** is a privacy-first, local compu
 The system runs entirely on a laptop webcam using OpenCV, the MediaPipe Tasks API (`HandLandmarker`), and a scikit-learn RandomForest classifier. No video frames, hand landmarks, or patient-related data are sent to the cloud.
 
 ---
+
+### Medical Vocabulary
+
+| Sign | Medical Meaning | ASL Handshape / Movement Description |
+|---|---|---|
+| **PAIN** | Patient is in pain | Raise both hands in front of the chest, about a forearm away from the body. Extend both index finders and point them toward each other with a gap of about one finger-width between the fingertips; keep the other fingers curled. Gently twist/rotate the wrists inward and outward to indicate pain. After completing the sign, lower both hands. |
+| **ALLERGY** | Allergic reaction | The dominant index finger touches the nose, the non-dominant hand then meets it at the same position, and both hands slide downward toward the shoulder area. Pull both hands apart horizontally to the sides. After completing the sign, lower both hands. |
+| **WATER** | Needs water | Raise one hand near the chin/mouth in a "W" handshape: index, middle, and ring fingers extended with a small natural gap of about one finger-width between them; thumb holds the pinky. Tap or slightly touch the fingertips near the chin/mouth once or twice with a small movement. After completing the sign, lower the hand. |
+| **HEART** |Heart / chest issue | Raise the dominant hand to the left chest/heart area, a few finger-width away from the chest. Keep the fingers together or slightly curved, and lightly tap or trace over the left chest/heart area once or twice. After completing the sign, lower the hand. |
+| **BLOOD** | Bleeding / blood | Raise the dominant hand near the chin with four fingers held together and the thumb tuched in. The non-dominant hand stays in the same position behind the dominant hand. The dominant hand then moves downward in front of the other hand while the four fingers wiggle downard, resembling falling blood. After completing thesign, lower both hands. |
 
 ## 💡Motivation
 
