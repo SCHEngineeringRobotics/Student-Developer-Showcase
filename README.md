@@ -51,6 +51,8 @@ The system runs entirely on a laptop webcam using OpenCV, the MediaPipe Tasks AP
 | **HEART** |Heart / chest issue | Raise the dominant hand to the left chest/heart area, a few finger-width away from the chest. Keep the fingers together or slightly curved, and lightly tap or trace over the left chest/heart area once or twice. After completing the sign, lower the hand. |
 | **BLOOD** | Bleeding / blood | Raise the dominant hand near the chin with four fingers held together and the thumb tuched in. The non-dominant hand stays in the same position behind the dominant hand. The dominant hand then moves downward in front of the other hand while the four fingers wiggle downard, resembling falling blood. After completing thesign, lower both hands. |
 
+---
+
 ## 💡Motivation
 
 In emergency departments, deaf and hard-of-hearing patients can face significant communication delays when a human interpreter is not immediately available. Cloud-based ASL translation applications raise concerns and often fail in low-connectivity environments. 
