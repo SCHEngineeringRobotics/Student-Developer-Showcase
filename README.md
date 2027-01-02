@@ -121,6 +121,22 @@ This project investigates whether a low-cost, offline prototype can support urge
 
 ---
 
+### Informal Real-Time Self-Test
+
+**Setup:**
+- Real-time webcam test using `predict_asl_live.py`.
+- Tested the 5 target signs: PAIN, ALLERGY, WATER, HEART, BLOOD.
+- Each sign was tested 5 times under bright light and 5 times under dim light. 
+- A sign was counted as recognized when the live UI displayed the correct label with confidence ≥ 0.70 and TTS confirmed. 
+
+**Results:**
+- Bright vs. dim lighting showed no major accuracy difference in this test. 
+- PAIN, ALLERGY, WATER, and HEART were recognized quickly and accurately in all tested trials. 
+- BLOOD was also recognized correctly, but confirmation was slower because its confidence occasionally stayed below the 0.70 threshold.
+- Overall, all 5 signs were correctly recognized in this informal test. 
+
+---
+
 ## 🚀 How to Run
 
 ``` bash
